@@ -1,0 +1,26 @@
+﻿# Imagens de VM e ISOs (VirtualBox)
+*.ova
+*.ovf
+*.vdi
+*.vmdk
+*.vhd
+*.iso
+*.img
+*.vbox
+*.vbox-prev
+Logs/
+
+# Chaves privadas, segredos e backups nao sanitizados
+*.key
+*.pem
+*private*
+*secret*
+*unsanitized*
+*.backup
+
+# Capturas brutas e arquivos de sistema/IDE
+*.pcap
+*.pcapng
+.DS_Store
+Thumbs.db
+.vscode/
