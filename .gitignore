@@ -1,0 +1,19 @@
+﻿# Arquivos de VM e discos pesados
+*.vdi
+*.vmdk
+*.vhd
+*.ova
+*.ovf
+*.vbox
+*.vbox-prev
+Logs/
+Snapshots/
+
+# Backups completos com segredos ou certificados
+config.xml
+*.pem
+*.key
+*.crt
+*.backup
+.DS_Store
+Thumbs.db
