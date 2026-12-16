@@ -24,7 +24,7 @@
 ### 2.1 Bloqueio Inter-VLAN no Firewall (OPNsense Live View)
 As tentativas de varredura a partir de `10.10.50.163` contra `10.10.10.1`, `10.10.10.2`, `10.10.30.158` e portas de gerência do gateway `10.10.50.1` foram descartadas e registradas pela regra **`Bloquear redes RFC1918`**:
 
-![Bloqueio no OPNsense Live View](evidencias/opnsense-live-view-guest-block.png)
+![Bloqueio no OPNsense Live View](opnsense-live-view-guest-block.png)
 
 ### 2.2 Hardening de Camada 2 — Descoberta de Vizinhos (`tcpdump`)
 
@@ -88,3 +88,4 @@ pass in quick on em1_vlan20 inet proto tcp from (em1_vlan20:network) to (em1_vla
 ## 5. Conclusão
 
 O ambiente demonstrou isolamento consistente entre os domínios de broadcast e roteamento. As tentativas de reconhecimento L2, *VLAN Hopping* e acesso lateral à rede `MGMT` foram bloqueadas de forma silenciosa e auditável, e os dois achados de *Blue Team* identificados durante a auditoria foram mitigados e confirmados por reteste.
+

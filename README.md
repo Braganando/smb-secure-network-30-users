@@ -1,41 +1,48 @@
-﻿# Laboratório de Segmentação Multi-VLAN e Hardening (OPNsense + MikroTik)
+﻿# Projeto de Rede Corporativa Segura — Escritório de 30 Estações
 
-Projeto prático de arquitetura, segmentação em Camadas 2 e 3, hardening de dispositivos de rede e validação ofensiva/defensiva (*Purple Team*) em ambiente virtualizado no **Oracle VM VirtualBox**.
+Arquitetura completa, dimensionamento físico (Bill of Materials) e laboratório funcional de uma rede corporativa segmentada para uma PME com 30 estações de trabalho, servidores locais, 8 câmeras IP PoE e 3 Access Points corporativos.
 
-## Arquitetura do Ambiente
+## Objetivo do Projeto
 
-| Componente | Função | Interface / Endereço |
-| :--- | :--- | :--- |
-| **OPNsense (`fw-opnsense-01`)** | Firewall de borda, roteamento Inter-VLAN, DHCP e Unbound DNS | Trunk `802.1Q` (`em1`) / GW `10.10.x.1/24` |
-| **MikroTik CHR (`sw-core-poe-01`)** | Switch Core L2 com `vlan-filtering=yes` | `10.10.10.2/24` (`vlan10-mgmt`) |
-| **Ubuntu Server** | Servidor de aplicação na VLAN `SRV` | `10.10.30.158/24` |
-| **Kali Linux** | Estação de testes ofensivos (alternando entre `GUEST` e `CORP`) | `10.10.50.163` / `10.10.20.163` |
+Demonstrar, em ambiente virtualizado realista (**VirtualBox** com **OPNsense** e **MikroTik CHR**), o ciclo completo de engenharia de redes e segurança de perímetro:
 
-## Matriz de VLANs e Políticas L3
+- Levantamento de requisitos e plano de endereçamento IPv4;
+- Dimensionamento de hardware (BoM) com cálculo de *PoE budget*, nobreak e cabeamento Cat6;
+- Topologias física e lógica documentadas;
+- Segmentação L2/L3 via VLANs `802.1Q` (*Router-on-a-Stick*);
+- Firewall *stateful* com política *default-deny* inter-VLAN, VPN WireGuard e controle de acesso;
+- Validação prática de isolamento (*Red Team* / *Blue Team*) com evidências reais de testes (`nmap`, `tcpdump`, tentativa de *VLAN Hopping* e logs).
 
-| VLAN | Nome | Sub-rede | Política de Firewall (OPNsense) |
-| :---: | :--- | :--- | :--- |
-| **10** | `MGMT` | `10.10.10.0/24` | Plano de gerência exclusivo (acesso administrativo ao OPNsense e MikroTik). |
-| **20** | `CORP` | `10.10.20.0/24` | DNS/NTP ao gateway; acesso à `SRV` restrito a **HTTP/HTTPS (`80/443`)**; bloqueio `<RFC1918>` com log; saída para Internet. |
-| **30** | `SRV` | `10.10.30.0/24` | DNS/NTP ao gateway; bloqueio `<RFC1918>` com log; saída externa restrita a `80/443` para atualizações. |
-| **40** | `CFTV` | `10.10.40.0/24` | Isolamento total: libera apenas `NTP (123/udp)` ao gateway e bloqueia todo o restante (`block drop ... to any`). |
-| **50** | `GUEST` | `10.10.50.0/24` | Isolamento de visitantes: libera apenas DNS ao gateway, bloqueia `<RFC1918>` com log e libera apenas Internet. |
+## Plano de Segmentação (VLANs)
 
-## Controles de Hardening Aplicados
+| VLAN | Nome | Sub-rede | Gateway | Política Principal |
+| :--- | :--- | :--- | :--- | :--- |
+| 10 | `MGMT` | `10.10.10.0/24` | `10.10.10.1` | Gerência de ativos restrita à TI e VPN |
+| 20 | `CORP` | `10.10.20.0/24` | `10.10.20.1` | Estações e Wi-Fi corporativo; acesso à `SRV` restrito a HTTP/HTTPS (`80/443`) |
+| 30 | `SRV` | `10.10.30.0/24` | `10.10.30.1` | Servidores e NAS; saída externa controlada (`80/443`) e bloqueio RFC 1918 |
+| 40 | `CFTV` | `10.10.40.0/24` | `10.10.40.1` | Câmeras PoE e NVR; apenas NTP ao gateway, sem internet e isolada |
+| 50 | `GUEST` | `10.10.50.0/24` | `10.10.50.1` | Apenas internet e DNS ao gateway; bloqueio RFC 1918 com log |
+| 99 | `VPN` | `10.10.99.0/24` | `10.10.99.1` | Acesso remoto criptografado via WireGuard |
 
-* **Camada 2 (MikroTik `sw-core-poe-01`):**
-  * `vlan-filtering=yes` ativo na bridge `br-switch`.
-  * Porta trunk (`ether1`) configurada como `admit-only-vlan-tagged`; portas de acesso (`ether2`–`ether6`) em `admit-only-untagged-and-priority-tagged`.
-  * *Neighbor Discovery* (MNDP/LLDP/CDP) restrito exclusivamente à interface list `MGMT`.
-  * Serviços inseguros desabilitados (`telnet`, `ftp`, `www`, `api`, `api-ssl`, `mac-server`, `mac-ping`); `ssh` e `winbox` restritos à sub-rede `10.10.10.0/24`.
-* **Camada 3 e Serviços (OPNsense):**
-  * Bloqueio explícito de tráfego inter-VLAN (`<RFC1918>`) com registro em log (*Live View*).
-  * Princípio do menor privilégio aplicado entre `CORP` e `SRV` (apenas portas `80/tcp` e `443/tcp`).
-  * Mitigação de vazamento de DNS reverso (PTR) no Unbound DNS (*Do not register system A/AAAA records*).
-  * Acesso SSH ao firewall mantido desabilitado em operação normal.
+## Controles de Hardening Validados
 
-## Documentação e Evidências
+- **Camada 2 (MikroTik `sw-core-poe-01`):** `vlan-filtering=yes`, trunk `ether1` em `admit-only-vlan-tagged`, portas de acesso em `admit-only-untagged-and-priority-tagged`, *Neighbor Discovery* restrito à `MGMT` e serviços inseguros desabilitados (`telnet`, `ftp`, `www`, `api`, `api-ssl`, `mac-server`, `mac-ping`).
+- **Camada 3 e Serviços (OPNsense):** bloqueio explícito `<RFC1918>` com registro no *Live View*, restrição `CORP -> SRV` às portas `80/443` via alias `Portas_Web_SRV`, mitigação de vazamento de DNS reverso (PTR) no Unbound DNS e SSH desabilitado em operação normal.
 
-* **[Relatório Técnico de Validação (`docs/relatorio-validacao.md`)](docs/relatorio-validacao.md)**
-* **[Configuração Sanitizada do Switch Core (`configs/sw-core-poe-01.rsc`)](configs/sw-core-poe-01.rsc)**
-* **[Evidência de Bloqueio no OPNsense Live View (`docs/evidencias/opnsense-live-view-guest-block.png`)](docs/evidencias/opnsense-live-view-guest-block.png)**
+## Estrutura do Repositório
+
+- [`docs/arquitetura-requisitos.md`](docs/arquitetura-requisitos.md) — requisitos do escritório, plano IPv4 e mapa de portas do switch.
+- [`diagrams/`](diagrams/) — diagramas das topologias física (`topologia-fisica.md`) e lógica (`topologia-logica.md`).
+- [`bom/`](bom/) — Bill of Materials (`bill-of-materials.csv` e `bill-of-materials.md`) com cálculos de PoE, nobreak e cabeamento.
+- [`configs/mikrotik/sw-core-poe-01.rsc`](configs/mikrotik/sw-core-poe-01.rsc) — export sanitizado de switching, VLANs `802.1Q` e hardening L2.
+- `configs/opnsense/` — documentação sanitizada das regras de firewall e VPN.
+- [`tests/evidences/relatorio-validacao.md`](tests/evidences/relatorio-validacao.md) — relatório técnico de validação *Red/Blue Team*, ciclo de remediação e captura do *Live View* (`opnsense-live-view-guest-block.png`).
+
+## Status dos Entregáveis
+
+- [x] Estrutura base do repositório
+- [x] Requisitos, plano IPv4 e mapa de portas (`docs/`)
+- [x] Bill of Materials e cálculos técnicos (`bom/`)
+- [x] Diagramas de topologia física e lógica (`diagrams/`)
+- [x] Laboratório OPNsense + MikroTik CHR configurado e endurecido (`configs/`)
+- [x] Matriz de validação e evidências de segurança (`tests/evidences/`)

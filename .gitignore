@@ -1,19 +1,32 @@
-﻿# Arquivos de VM e discos pesados
+﻿# Imagens de VM e ISOs (VirtualBox)
+*.ova
+*.ovf
 *.vdi
 *.vmdk
 *.vhd
-*.ova
-*.ovf
+*.iso
+*.img
 *.vbox
 *.vbox-prev
 Logs/
 Snapshots/
+_lab-images/
+_lab-vms/
+smb-secure-network-30-users/
 
-# Backups completos com segredos ou certificados
+# Chaves privadas, segredos e backups nao sanitizados
 config.xml
-*.pem
 *.key
+*.pem
 *.crt
+*private*
+*secret*
+*unsanitized*
 *.backup
+
+# Capturas brutas e arquivos de sistema/IDE
+*.pcap
+*.pcapng
 .DS_Store
 Thumbs.db
+.vscode/
