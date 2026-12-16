@@ -35,7 +35,7 @@ Demonstrar, em ambiente virtualizado realista (**VirtualBox** com **OPNsense** e
 - [`diagrams/`](diagrams/) — diagramas das topologias física (`topologia-fisica.md`) e lógica (`topologia-logica.md`).
 - [`bom/`](bom/) — Bill of Materials (`bill-of-materials.csv` e `bill-of-materials.md`) com cálculos de PoE, nobreak e cabeamento.
 - [`configs/mikrotik/sw-core-poe-01.rsc`](configs/mikrotik/sw-core-poe-01.rsc) — export sanitizado de switching, VLANs `802.1Q` e hardening L2.
-- `configs/opnsense/` — documentação sanitizada das regras de firewall e VPN.
+- [`configs/opnsense/regras-firewall.md`](configs/opnsense/regras-firewall.md) — regras `pfctl` sanitizadas, aliases e hardening do firewall.
 - [`tests/evidences/relatorio-validacao.md`](tests/evidences/relatorio-validacao.md) — relatório técnico de validação *Red/Blue Team*, ciclo de remediação e captura do *Live View* (`opnsense-live-view-guest-block.png`).
 
 ## Status dos Entregáveis
@@ -46,3 +46,4 @@ Demonstrar, em ambiente virtualizado realista (**VirtualBox** com **OPNsense** e
 - [x] Diagramas de topologia física e lógica (`diagrams/`)
 - [x] Laboratório OPNsense + MikroTik CHR configurado e endurecido (`configs/`)
 - [x] Matriz de validação e evidências de segurança (`tests/evidences/`)
+
